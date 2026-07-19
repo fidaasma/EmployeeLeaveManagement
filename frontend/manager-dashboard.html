@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager Dashboard — LMS Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    /* ── ANALYTICS CHART CARD STYLES ── */
+.chart-card { 
+    background: var(--bg-card); 
+    border: 1px solid var(--border); 
+    border-radius: var(--r-lg); 
+    padding: 24px; 
+    box-shadow: var(--shadow-sm); 
+    margin-bottom: 24px;
+}
+.chart-card-header {
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-lt);
+    padding-bottom: 12px;
+}
+.chart-card-title { 
+    font-family: 'Plus Jakarta Sans', sans-serif; 
+    font-weight: 800; 
+    font-size: 1.15rem; 
+    color: var(--text-dark);
+}
+.chart-card-sub { 
+    font-size: .8rem; 
+    color: var(--text-dim); 
+    margin-top: 4px;
+}
+.chart-wrap { 
+    max-width: 260px; 
+    margin: 0 auto; 
+    position: relative;
+}
+    /* ══════════════════════════════════════
+       DESIGN TOKENS — LIGHT + DARK
+    ══════════════════════════════════════ */
+    :root {
+      --navy:       #07183a; --navy-mid:   #0d2254; --navy-soft:  #112b6a;
+      --blue:       #1a56e8; --blue-mid:   #2563eb; --blue-lt:    #3b82f6; --blue-pale:  #eff6ff; --blue-ring:  rgba(37,99,235,0.18);
+      --bg-page:    #f7f9fd; --bg-card:    #ffffff; --bg-input:   #ffffff; --bg-sidebar: #07183a;
+      --border:     #e2e8f4; --border-lt:  #f1f5fb;
+      --text-dark:  #0b1729; --text-body:  #3f5373; --text-dim:   #7a92b8;
+      --danger:     #be123c; --danger-bg:  #fff1f2; --danger-bd:  #fecdd3;
+      --success:    #15803d; --success-bg: #f0fdf4; --success-bd: #bbf7d0;
+      --warn:       #ca8a04; --warn-bg:    #fefce8; --warn-bd:    #fde68a;
+      --info:       #0369a1; --info-bg:    #f0f9ff; --info-bd:    #bae6fd;
+      --topnav-bg:       rgba(255,255,255,0.92); --topnav-border:   #e2e8f4;
+      --sidebar-text:    rgba(255,255,255,0.5); --sidebar-hover:   rgba(255,255,255,0.06); --sidebar-border:  rgba(255,255,255,0.07); --sidebar-user-bg: rgba(255,255,255,0.05);
+      --r:         10px; --r-lg:      18px; --r-xl:      26px;
+      --shadow-sm: 0 2px 8px rgba(11,23,41,0.07); --shadow-md: 0 8px 32px rgba(11,23,41,0.10); --shadow-lg: 0 24px 64px rgba(11,23,41,0.14);
+      --ease:      cubic-bezier(.4,0,.2,1); --sidebar-w: 264px;
+    }
+
+    [data-theme="dark"] {
+      --bg-page:    #0d1117; --bg-card:    #161b22; --bg-input:   #1c2230;
+      --border:     #2d3748; --border-lt:  #1e2a3a;
+      --text-dark:  #e2e8f0; --text-body:  #94a3b8; --text-dim:   #556882;
+      --blue-pale:  #1e2d4a; --blue-ring:  rgba(59,130,246,0.25);
+      --topnav-bg:       rgba(13,17,23,0.95); --topnav-border:   #2d3748;
+      --danger-bg:  #2a1020; --danger-bd:  #7f1d3d;
+      --success-bg: #0d2418; --success-bd: #166534;
+      --warn-bg:    #292000; --warn-bd:    #7a5c00;
+      --info-bg:    #0c1f2e; --info-bd:    #0c4a6e;
+      --shadow-sm:  0 2px 8px rgba(0,0,0,0.3); --shadow-md:  0 8px 32px rgba(0,0,0,0.4); --shadow-lg:  0 24px 64px rgba(0,0,0,0.5);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Inter', sans-serif; color:var(--text-dark); background:var(--bg-page); line-height:1.7; overflow-x:hidden; transition: background .3s, color .3s; }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:var(--border-lt); }
+    ::-webkit-scrollbar-thumb { background:var(--blue-mid); border-radius:99px; }
+
+    /* ── LAYOUT & SIDEBAR ── */
+    .dashboard-layout { display:flex; min-height:100vh; }
+    .sidebar { width:var(--sidebar-w); background:var(--bg-sidebar); position:fixed; top:0; left:0; height:100vh; display:flex; flex-direction:column; z-index:300; transition:transform .3s var(--ease); border-right:1px solid var(--sidebar-border); }
+    [data-theme="dark"] .sidebar { background:#0d1117; border-right:1px solid #1e2a3a; }
+    .sidebar-header { padding:22px 20px 18px; border-bottom:1px solid var(--sidebar-border); }
+    .logo-row { display:flex; align-items:center; gap:10px; font-family:'Plus Jakarta Sans', sans-serif; font-size:1.1rem; font-weight:800; color:#fff; letter-spacing:-.02em; }
+    .logo-mark { width:34px; height:34px; border-radius:9px; flex-shrink:0; background:linear-gradient(135deg, var(--blue), var(--blue-lt)); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(37,99,235,.4); }
+    .logo-mark svg { width:16px; height:16px; fill:#fff; }
+    .logo-tagline { font-size:.68rem; font-weight:500; color:rgba(255,255,255,.35); margin-top:1px; letter-spacing:.02em; }
+    .sidebar-user { margin:14px 12px; background:var(--sidebar-user-bg); border:1px solid rgba(255,255,255,.08); border-radius:var(--r); padding:12px 14px; display:flex; align-items:center; gap:11px; cursor:pointer; transition:background .2s; }
+    .sidebar-user:hover { background:rgba(255,255,255,.09); }
+    .s-avatar { width:38px; height:38px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg, var(--blue), var(--blue-lt)); display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans', sans-serif; font-size:.85rem; font-weight:800; color:#fff; }
+    .s-user-name { font-size:.82rem; font-weight:600; color:#e2e8f0; font-family:'Plus Jakarta Sans', sans-serif; }
+    .s-user-role { font-size:.68rem; color:rgba(255,255,255,.35); margin-top:1px; }
+    .sidebar-nav { flex:1; padding:8px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto; }
+    .nav-item { display:flex; align-items:center; gap:11px; padding:9px 13px; border-radius:var(--r); color:rgba(255,255,255,.5); font-size:.84rem; font-weight:500; text-decoration:none; cursor:pointer; transition:all .2s var(--ease); }
+    .nav-item svg { width:17px; height:17px; fill:currentColor; flex-shrink:0; }
+    .nav-item:hover { color:rgba(255,255,255,.85); background:rgba(255,255,255,.06); }
+    .nav-item.active { background:var(--blue-mid); color:#fff; box-shadow:0 4px 14px rgba(37,99,235,.35); }
+    .nav-divider { height:1px; background:rgba(255,255,255,.07); margin:8px 10px; }
+    .nav-item.danger { color:rgba(248,113,113,.7); }
+    .nav-item.danger:hover { color:#f87171; background:rgba(244,63,94,.1); }
+    .sidebar-footer { padding:14px 20px; border-top:1px solid rgba(255,255,255,.06); font-size:.68rem; color:rgba(255,255,255,.2); text-align:center; }
+
+    /* ── MAIN ── */
+    .main-content { margin-left:var(--sidebar-w); flex:1; min-height:100vh; display:flex; flex-direction:column; }
+    .top-nav { background:var(--topnav-bg); backdrop-filter:blur(18px); border-bottom:1px solid var(--topnav-border); height:64px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; transition: background .3s, border-color .3s; }
+    .menu-btn { display:none; background:none; border:none; cursor:pointer; color:var(--text-dark); padding:6px; border-radius:var(--r); }
+    .menu-btn:hover { background:var(--border-lt); }
+    .top-right { display:flex; align-items:center; gap:12px; margin-left:auto; }
+    .top-date { font-size:.78rem; color:var(--text-dim); font-weight:500; }
+
+    /* ── COMPONENTS ── */
+    .theme-toggle { background:none; border:1.5px solid var(--border); border-radius:var(--r); padding:7px 10px; cursor:pointer; display:flex; align-items:center; gap:6px; color:var(--text-body); font-size:.75rem; font-weight:600; transition:all .2s; }
+    .theme-toggle:hover { border-color:var(--blue-mid); color:var(--blue-mid); background:var(--blue-pale); }
+    .theme-toggle svg { width:14px; height:14px; }
+    .top-user { display:flex; align-items:center; gap:10px; cursor:pointer; padding:5px 10px 5px 5px; border-radius:var(--r-lg); border:1.5px solid transparent; transition:all .2s var(--ease); }
+    .top-user:hover { background:var(--blue-pale); border-color:#bfdbfe; }
+    .avatar { width:34px; height:34px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg, var(--blue), var(--blue-lt)); display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans', sans-serif; font-size:.8rem; font-weight:800; color:#fff; }
+    .user-name { font-size:.84rem; font-weight:600; color:var(--text-dark); font-family:'Plus Jakarta Sans', sans-serif; }
+    .user-role { font-size:.7rem; color:var(--text-dim); }
+
+    .content-wrapper { padding:28px; flex:1; }
+    .dashboard-section { display:none; }
+    .dashboard-section.active { display:block; }
+    .overview-grid { display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start; }
+    .overview-side { display:flex; flex-direction:column; gap:16px; }
+
+    .eyebrow { display:inline-flex; align-items:center; gap:7px; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue-mid); margin-bottom:.5rem; }
+    .eyebrow-dot { width:6px; height:6px; border-radius:50%; background:var(--blue-mid); display:inline-block; }
+    .section-title { font-family:'Plus Jakarta Sans', sans-serif; font-size:1.6rem; font-weight:800; letter-spacing:-.025em; color:var(--text-dark); line-height:1.2; margin-bottom:6px; }
+    .section-sub { font-size:.87rem; color:var(--text-body); margin-bottom:24px; }
+
+    /* ── BANNERS & CARDS ── */
+    .welcome-banner { background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 55%, var(--navy-soft) 100%); border-radius:var(--r-xl); padding:28px 32px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; position:relative; overflow:hidden; box-shadow:var(--shadow-lg); }
+    .welcome-banner::before { content:''; position:absolute; bottom:-120px; right:-80px; width:380px; height:380px; border-radius:50%; background:radial-gradient(circle, rgba(37,99,235,.22) 0%, transparent 65%); pointer-events:none; }
+    .wb-left { position:relative; z-index:1; }
+    .wb-greeting { display:inline-flex; align-items:center; gap:7px; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:.5rem; }
+    .wb-greeting-dot { width:6px; height:6px; border-radius:50%; background:var(--blue-lt); display:inline-block; }
+    .wb-heading { font-family:'Plus Jakarta Sans', sans-serif; font-size:1.5rem; font-weight:800; letter-spacing:-.025em; color:#fff; margin-bottom:.35rem; line-height:1.25; }
+    .wb-heading em { font-style:normal; background:linear-gradient(90deg,var(--blue-lt),#93c5fd); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .wb-sub { font-size:.85rem; color:rgba(255,255,255,.45); }
+    
+    .card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-sm); padding: 20px;}
+    .table-card { padding: 0; overflow:hidden; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px; }
+    .stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:22px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden; transition:all .3s var(--ease); border-top: 4px solid var(--blue-mid); }
+    .stat-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+    .sc-eyebrow { font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+    .sc-val { font-family:'Plus Jakarta Sans',sans-serif; font-size:2rem; font-weight:800; color:var(--text-dark); line-height:1; }
+
+    /* ── TABLES & FORMS ── */
+    .table-responsive { overflow-x:auto; }
+    .table { width:100%; border-collapse:collapse; font-size:.83rem; }
+    .table thead tr { background:var(--border-lt); }
+    .table th { padding:14px 16px; text-align:left; font-size:.65rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); white-space:nowrap; }
+    .table td { padding:14px 16px; border-bottom:1px solid var(--border-lt); color:var(--text-dark); vertical-align:middle; }
+    .table tbody tr:last-child td { border-bottom:none; }
+    .table tbody tr:hover td { background:var(--blue-pale); }
+    
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-group label { font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-body); }
+    .form-control { border:1.5px solid var(--border); border-radius:var(--r); padding:10px 14px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--text-dark); background:var(--bg-input); width:100%; transition:all .2s;}
+    .form-control:focus { outline:none; border-color:var(--blue-mid); box-shadow:0 0 0 3px var(--blue-ring); }
+    
+    /* ── BUTTONS, CHIPS, ALERTS ── */
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-family:'Inter',sans-serif; font-weight:600; font-size:.875rem; border-radius:var(--r); cursor:pointer; border:none; text-decoration:none; transition:all .22s var(--ease); }
+    .btn-sm  { padding:.4rem .9rem; font-size:.75rem; }
+    .btn-md  { padding:.7rem 1.6rem; }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .btn-primary { background:var(--blue-mid); color:#fff; box-shadow:0 4px 18px rgba(37,99,235,.35); }
+    .btn-primary:hover:not(:disabled) { background:var(--blue); transform:translateY(-2px); }
+    .btn-outline-dark { background:transparent; color:var(--text-dark); border:1.5px solid var(--border); }
+    .btn-outline-dark:hover:not(:disabled) { border-color:var(--blue-mid); color:var(--blue-mid); background:var(--blue-pale); }
+    .btn-success-soft { background:var(--success-bg); color:var(--success); border:1px solid var(--success-bd); }
+    .btn-success-soft:hover:not(:disabled) { background:var(--success); color:#fff; }
+    .btn-danger-soft { background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger-bd); }
+    .btn-danger-soft:hover:not(:disabled) { background:var(--danger); color:#fff; }
+    .btn-danger-solid { background:var(--danger); color:#fff; box-shadow:0 4px 14px rgba(190,18,60,.3); }
+    .btn-danger-solid:hover:not(:disabled) { background:#9f1239; transform:translateY(-1px); }
+
+    .chip { display:inline-flex; align-items:center; gap:4px; font-size:.65rem; font-weight:700; border-radius:99px; padding:.25rem .8rem; white-space:nowrap; }
+    .chip::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+    .chip-warn { background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-bd); }
+    .chip-ok   { background:var(--success-bg); color:var(--success); border:1px solid var(--success-bd); }
+    .chip-red  { background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger-bd); }
+    .chip-dim  { background:var(--border-lt); color:var(--text-dim); border:1px solid var(--border); }
+    
+    .alert { padding:12px 16px; border-radius:var(--r); font-size:.85rem; font-weight:500; margin-bottom:16px; }
+    .alert-danger  { background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger-bd); }
+    .alert-success { background:var(--success-bg); color:var(--success); border:1px solid var(--success-bd); }
+    .hidden { display: none !important; }
+
+    /* ── SPECIFIC CUSTOM ELEMENTS ── */
+    .emp-name-link { font-weight: 700; color: var(--blue-mid); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
+    .emp-name-link:hover { text-decoration-color: var(--blue-mid); }
+    
+    .modal { display:none; position:fixed; inset:0; z-index:500; background:rgba(7,24,58,.55); backdrop-filter:blur(3px); align-items:center; justify-content:center; }
+    .modal.show { display:flex; }
+    .modal-content { background:var(--bg-card); border-radius:var(--r-lg); width:440px; max-width:calc(100vw - 32px); box-shadow:var(--shadow-lg); animation:modalIn .22s var(--ease); }
+    .modal-content.modal-lg { width: 600px; }
+    @keyframes modalIn { from{opacity:0;transform:translateY(-14px) scale(.97)} to{opacity:1;transform:none} }
+    .modal-header { padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .modal-header h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size:1rem; font-weight:800; color:var(--text-dark); }
+    .close-btn { cursor:pointer; font-size:20px; color:var(--text-dim); background:none; border:none; padding: 4px; border-radius: 6px;}
+    .close-btn:hover { background:var(--border-lt); color:var(--text-dark); }
+    .modal-body { padding:20px 24px; font-size:.88rem; color:var(--text-body); max-height: 70vh; overflow-y: auto;}
+    .modal-footer { padding:14px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+
+    /* Details Modal Rows */
+    .detail-row { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-lt); align-items:flex-start; }
+    .detail-row:last-child { border-bottom:none; }
+    .detail-icon { width:32px; height:32px; border-radius:8px; background:var(--blue-pale); border:1px solid #bfdbfe; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+    .detail-icon svg { width:14px; height:14px; stroke:var(--blue-mid); }
+    .detail-label { font-size:.68rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+    .detail-value { font-size:.88rem; color:var(--text-dark); font-weight:500; }
+    .detail-id-header { display:flex; align-items:center; justify-content: space-between; gap:12px; margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .detail-id-badge { font-family:'Plus Jakarta Sans',sans-serif; font-size:1.1rem; font-weight:800; color:var(--text-dark); }
+
+    /* Team Widget */
+    .tm-emp-item { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; border-bottom:1px solid var(--border-lt); }
+    .tm-emp-info { display:flex; align-items:center; gap:10px; }
+    .tm-emp-avatar { width:30px; height:30px; border-radius:50%; background:var(--blue-pale); color:var(--blue-mid); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; border:1px solid #bfdbfe; }
+    .tm-emp-name { font-size:.82rem; font-weight:600; color:var(--text-dark); }
+    .tm-emp-role { font-size:.65rem; color:var(--text-dim); }
+
+    /* Activity Widget */
+    .activity-item { display:flex; gap:12px; padding:10px 0; position:relative; }
+    .activity-item:not(:last-child)::after { content:''; position:absolute; left:15px; top:38px; width:2px; height:calc(100% - 10px); background:var(--border); }
+    .activity-dot { width:30px; height:30px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.8rem; z-index:1; }
+    .activity-dot.ok   { background:var(--success-bg); border:1.5px solid var(--success-bd); }
+    .activity-dot.red  { background:var(--danger-bg);  border:1.5px solid var(--danger-bd); }
+    .activity-dot.warn { background:var(--warn-bg);    border:1.5px solid var(--warn-bd); }
+    .activity-dot.dim  { background:var(--border-lt);  border:1.5px solid var(--border); }
+    .activity-content { flex:1; min-width:0; }
+    .activity-text { font-size:.8rem; font-weight:600; color:var(--text-dark); line-height:1.3; }
+    .activity-time { font-size:.68rem; color:var(--text-dim); margin-top:2px; }
+
+    /* Profile Drawer */
+    .profile-overlay { display:none; position:fixed; inset:0; z-index:600; background:rgba(7,24,58,.6); backdrop-filter:blur(4px); }
+    .profile-overlay.show { display:block; }
+    .profile-drawer { position:fixed; top:0; right:0; bottom:0; z-index:601; width:480px; max-width:100vw; background:var(--bg-card); display:flex; flex-direction:column; box-shadow:-8px 0 48px rgba(7,24,58,.18); transform:translateX(100%); transition:transform .35s var(--ease); }
+    .profile-drawer.open { transform:translateX(0); }
+    .pd-header { background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,var(--navy-soft) 100%); padding:28px 28px 24px; position:relative; overflow:hidden; flex-shrink:0; }
+    .pd-close { position:absolute; top:16px; right:16px; z-index:2; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); color:#fff; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .pd-avatar-wrap { margin-bottom:14px; }
+    .pd-avatar { width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--blue-lt)); display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.6rem; font-weight:800; color:#fff; border:3px solid rgba(255,255,255,.25); }
+    .pd-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:1.2rem; font-weight:800; color:#fff; margin-bottom:4px; }
+    .pd-role-badge { display:inline-flex; align-items:center; gap:6px; font-size:.7rem; font-weight:600; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:99px; padding:.2rem .75rem; color:rgba(255,255,255,.8); }
+    .pd-body { flex:1; overflow-y:auto; padding:24px 28px; }
+
+    @media(max-width:1100px) { .overview-grid { grid-template-columns:1fr; } }
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); } .sidebar.open { transform:translateX(0); }
+      .main-content { margin-left:0; } .menu-btn { display:flex; } .mobile-only { display:block; }
+      .content-wrapper { padding:16px; } .welcome-banner { flex-direction:column; align-items:flex-start; }
+      .top-date { display:none; } .profile-drawer { width:100vw; }
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-row">
+        <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg></div>
+        LMS Portal
+      </div>
+      <div class="logo-tagline">Manager Dashboard</div>
+      <button id="close-sidebar" class="mobile-only" style="position:absolute;top:18px;right:16px;background:none;border:none;color:rgba(255,255,255,.4);font-size:22px;cursor:pointer;">&times;</button>
+    </div>
+    <div class="sidebar-user" id="sidebar-profile-trigger">
+      <div class="s-avatar" id="sidebar-avatar">M</div>
+      <div><div class="s-user-name" id="sidebar-name">Loading…</div><div class="s-user-role" id="sidebar-role">Manager</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#overview" class="nav-item active" data-target="overview-section">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg> Manager Overview
+      </a>
+      <a href="#pending-requests" class="nav-item" data-target="pending-section">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Pending Requests
+      </a>
+      <a href="#all-requests" class="nav-item" data-target="all-requests-section">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm14 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg> All Leave Records
+      </a>
+      <div class="nav-divider"></div>
+      <a href="#" class="nav-item danger" id="logout-btn">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-nav">
+      <button id="toggle-sidebar" class="menu-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="top-right">
+        <span class="top-date" id="top-nav-date"></span>
+        <button class="theme-toggle" id="theme-toggle-btn" title="Toggle dark mode">
+          <svg id="theme-icon-sun" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="theme-icon-moon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <span id="theme-label">Light</span>
+        </button>
+        <div class="top-user" id="profile-trigger" title="My Profile">
+          <div class="avatar" id="user-avatar">M</div>
+          <div><div class="user-name" id="display-name">Loading…</div><div class="user-role" id="display-role">Manager</div></div>
+          <svg class="top-user-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+
+      <section id="overview-section" class="dashboard-section active">
+        <div class="welcome-banner">
+          <div class="wb-left">
+            <div class="wb-greeting"><span class="wb-greeting-dot"></span><span id="greeting-text">Good morning</span></div>
+            <h2 class="wb-heading">Welcome, <em id="welcome-first-name">Manager</em>!</h2>
+            <p class="wb-sub">Here is the current operational status of your team's leave requests.</p>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Live Metrics</div>
+          <h1 class="section-title">Manager Overview</h1>
+        </div>
+
+        <div class="overview-grid">
+          <div class="overview-main">
+            <div class="stats-grid">
+              <div class="stat-card" style="border-top-color: var(--warn)"><div class="sc-eyebrow">Pending Action</div><div class="sc-val" id="count-pending" style="color:var(--text-dark)">0</div></div>
+              <div class="stat-card" style="border-top-color: var(--success)"><div class="sc-eyebrow">Approved Leaves</div><div class="sc-val" id="count-approved" style="color:var(--text-dark)">0</div></div>
+              <div class="stat-card" style="border-top-color: var(--danger)"><div class="sc-eyebrow">Rejected Leaves</div><div class="sc-val" id="count-rejected" style="color:var(--text-dark)">0</div></div>
+              <div class="stat-card" style="border-top-color: var(--text-dim)"><div class="sc-eyebrow">Cancelled</div><div class="sc-val" id="count-cancelled" style="color:var(--text-dark)">0</div></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header" style="margin-bottom: 20px;">
+                <div class="chart-card-title">Leave Request Distribution</div>
+                <div class="chart-card-sub">Overview of all request statuses</div>
+              </div>
+              <div class="chart-wrap" style="height:280px; position:relative;"><canvas id="leave-status-chart"></canvas></div>
+            </div>
+          </div>
+          
+          <div class="overview-side">
+            <div class="card" style="padding:0; overflow:hidden; margin-bottom: 16px;">
+              <div style="padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:800;color:var(--text-dark);">Team Status</div>
+                  <div style="font-size:.7rem;color:var(--text-dim);margin-top:2px;" id="team-status-subtitle">Loading…</div>
+                </div>
+                <div style="width:30px;height:30px;border-radius:8px; background:var(--blue-pale);border:1px solid #bfdbfe; display:flex;align-items:center;justify-content:center;">
+                  <svg width="14" height="14" fill="none" stroke="var(--blue-mid)" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border);">
+                <div id="team-present-btn" style="padding:16px 18px; cursor:pointer; border-right:1px solid var(--border); transition:background .18s; text-align:center;" onmouseover="this.style.background='var(--success-bg)'" onmouseout="this.style.background=''" onclick="window.showTeamPanel('present')">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.8rem;font-weight:800;color:var(--success);" id="team-present-count">—</div>
+                  <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-top:2px;">Present</div>
+                </div>
+                <div id="team-onleave-btn" style="padding:16px 18px; cursor:pointer; transition:background .18s; text-align:center;" onmouseover="this.style.background='var(--warn-bg)'" onmouseout="this.style.background=''" onclick="window.showTeamPanel('onleave')">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.8rem;font-weight:800;color:var(--warn);" id="team-onleave-count">—</div>
+                  <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-top:2px;">On Leave</div>
+                </div>
+              </div>
+              <div id="team-panel" style="display:none;">
+                <div style="padding:10px 18px; display:flex;align-items:center;justify-content:space-between; background:var(--border-lt);border-bottom:1px solid var(--border);">
+                  <span id="team-panel-label" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-dim);"></span>
+                  <button onclick="document.getElementById('team-panel').style.display='none'" style="background:none;border:none;cursor:pointer; color:var(--text-dim);font-size:1rem;line-height:1;padding:2px 6px;border-radius:6px; transition:background .15s;" onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='none'">✕</button>
+                </div>
+                <div id="team-panel-list" style="max-height:220px;overflow-y:auto;padding:8px 0;"></div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:0;overflow:hidden;">
+              <div style="padding:16px 20px;border-bottom:1px solid var(--border); display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:800;color:var(--text-dark);">Recent Activity</div>
+                  <div style="font-size:.7rem;color:var(--text-dim);margin-top:2px;">Latest leave events</div>
+                </div>
+                <div style="width:30px;height:30px;border-radius:8px; background:var(--blue-pale);border:1px solid #bfdbfe; display:flex;align-items:center;justify-content:center;">
+                  <svg width="14" height="14" fill="none" stroke="var(--blue-mid)" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+              </div>
+              <div id="manager-activity-list" style="padding:4px 0;"><div style="padding:20px;text-align:center;color:var(--text-dim);font-size:.8rem;">Loading…</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pending-section" class="dashboard-section">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot" style="background:var(--warn)"></span> Action Required</div>
+            <h1 class="section-title" style="margin-bottom:0">Pending Approvals</h1>
+          </div>
+          <div id="bulk-actions-wrapper" class="hidden" style="display:flex; gap:8px;">
+            <button class="btn btn-danger-soft btn-sm" id="bulk-reject-btn">Reject Selected</button>
+            <button class="btn btn-success-soft btn-sm" style="background:var(--success); color:#fff; border-color:var(--success)" id="bulk-approve-btn">Approve Selected</button>
+          </div>
+        </div>
+        <div id="pending-alert" class="alert hidden"></div>
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 40px; text-align: center;"><input type="checkbox" id="select-all-pending" style="cursor:pointer"></th>
+                  <th>ID</th>
+                  <th>Employee</th>
+                  <th>Type</th>
+                  <th>Duration</th>
+                  <th>Dates</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pending-tbody">
+                <tr><td colspan="9" class="text-center" style="padding:32px;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="all-requests-section" class="dashboard-section">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; margin-bottom: 24px;">
+          <div>
+             <div class="eyebrow"><span class="eyebrow-dot" style="background:var(--success)"></span> History</div>
+             <h1 class="section-title" style="margin-bottom:0;">All Team Records</h1>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <input type="text" id="search-history" class="form-control" placeholder="Search employee..." style="padding:8px 12px; font-size:.85rem;">
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 160px;">
+              <select id="filter-status" class="form-control" style="padding:8px 12px; font-size:.85rem;">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" id="export-csv-btn" style="height: 35px;">Export CSV</button>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Employee</th>
+                  <th>Type</th>
+                  <th>Duration</th>
+                  <th>Dates</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-requests-tbody">
+                <tr><td colspan="7" class="text-center" style="padding:32px;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div id="approve-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="color:var(--success)">Approve Leave</h3>
+      <button class="close-btn" data-modal="approve-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="approve-modal-text">Are you sure you want to approve this leave request?</p>
+      <div class="form-group mt-3">
+        <label>Manager Comment (Optional)</label>
+        <textarea id="approve-comment" class="form-control" rows="3" placeholder="Add an optional comment..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-dark btn-md" data-modal="approve-modal">Cancel</button>
+      <button class="btn btn-success-soft btn-md" style="background:var(--success); color:#fff" id="confirm-approve-btn">Approve Leave</button>
+    </div>
+  </div>
+</div>
+
+<div id="reject-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="color:var(--danger)">Reject Leave</h3>
+      <button class="close-btn" data-modal="reject-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="reject-modal-text">Are you sure you want to reject this leave request?</p>
+      <div class="form-group mt-3">
+        <label>Manager Comment (Required) *</label>
+        <textarea id="reject-comment" class="form-control" rows="3" placeholder="Provide a reason for rejection..."></textarea>
+      </div>
+      <div id="reject-error" class="alert alert-danger hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-dark btn-md" data-modal="reject-modal">Cancel</button>
+      <button class="btn btn-danger-solid btn-md" id="confirm-reject-btn">Reject Leave</button>
+    </div>
+  </div>
+</div>
+
+<div id="details-modal" class="modal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="details-modal-title">Leave Details</h3>
+      <button class="close-btn" data-modal="details-modal">&times;</button>
+    </div>
+    <div class="modal-body" id="details-modal-body">
+      </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-dark btn-md" data-modal="details-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="employee-history-modal" class="modal">
+  <div class="modal-content modal-lg" style="width: 700px;">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div id="eh-avatar" class="avatar" style="width:40px; height:40px; font-size:1.1rem;">U</div>
+        <div>
+          <h3 id="eh-name" style="margin:0;">Employee Name</h3>
+          <div id="eh-email" style="font-size:.75rem; color:var(--text-dim); font-weight:500;">email@company.com</div>
+        </div>
+      </div>
+      <button class="close-btn" data-modal="employee-history-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px;">
+        <div style="background:var(--border-lt); padding:12px; border-radius:var(--r); text-align:center;">
+          <div style="font-size:.65rem; font-weight:700; color:var(--text-dim); text-transform:uppercase;">Total Approved</div>
+          <div id="eh-approved-count" style="font-size:1.4rem; font-weight:800; color:var(--success);">0</div>
+        </div>
+        <div style="background:var(--border-lt); padding:12px; border-radius:var(--r); text-align:center;">
+          <div style="font-size:.65rem; font-weight:700; color:var(--text-dim); text-transform:uppercase;">Total Rejected</div>
+          <div id="eh-rejected-count" style="font-size:1.4rem; font-weight:800; color:var(--danger);">0</div>
+        </div>
+        <div style="background:var(--border-lt); padding:12px; border-radius:var(--r); text-align:center;">
+          <div style="font-size:.65rem; font-weight:700; color:var(--text-dim); text-transform:uppercase;">Currently Pending</div>
+          <div id="eh-pending-count" style="font-size:1.4rem; font-weight:800; color:var(--warn);">0</div>
+        </div>
+      </div>
+      <h4 style="font-size:.85rem; font-weight:700; margin-bottom:10px; color:var(--text-dark);">Past Requests</h4>
+      <div style="border:1px solid var(--border); border-radius:var(--r); overflow:hidden;">
+        <div class="table-responsive" style="max-height: 250px; overflow-y:auto;">
+          <table class="table" style="margin:0;">
+            <thead style="position:sticky; top:0; z-index:10;">
+              <tr><th>Type</th><th>Dates</th><th>Status</th></tr>
+            </thead>
+            <tbody id="eh-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="profile-overlay" id="profile-overlay"></div>
+<div class="profile-drawer" id="profile-drawer">
+  <div class="pd-header">
+    <button class="pd-close" id="pd-close">&times;</button>
+    <div class="pd-avatar-wrap"><div class="pd-avatar" id="pd-avatar">M</div></div>
+    <div class="pd-name" id="pd-header-name">Loading…</div>
+    <div class="pd-meta"><span class="pd-role-badge"><span class="pd-role-dot"></span><span id="pd-header-role">Manager</span></span></div>
+  </div>
+  <div class="pd-body">
+    <div class="card" style="margin-bottom:20px; border-radius:var(--r);">
+      <div style="font-weight:700; margin-bottom:14px; font-size:.9rem">Profile Information</div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="pd-name" class="form-control"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="pd-email" class="form-control" readonly></div>
+      <div class="form-group"><label>Department</label><input type="text" id="pd-department" class="form-control"></div>
+      <div id="profile-success" class="alert alert-success hidden">Updated successfully!</div>
+      <div id="profile-error" class="alert alert-danger hidden"></div>
+      <div style="text-align:right;"><button class="btn btn-primary btn-md" id="save-profile-btn">Save Changes</button></div>
+    </div>
+    <div class="card" style="border-radius:var(--r);">
+      <div style="font-weight:700; margin-bottom:14px; font-size:.9rem">Change Password</div>
+      <div class="form-group"><label>Current Password</label><input type="password" id="pd-current-pw" class="form-control"></div>
+      <div class="form-group"><label>New Password</label><input type="password" id="pd-new-pw" class="form-control"></div>
+      <div class="form-group"><label>Confirm New Password</label><input type="password" id="pd-confirm-pw" class="form-control"></div>
+      <div id="pw-success" class="alert alert-success hidden">Password updated!</div>
+      <div id="pw-error" class="alert alert-danger hidden"></div>
+      <div style="text-align:right;"><button class="btn btn-primary btn-md" id="update-pw-btn">Update Password</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/manager-dashboard.js"></script>
+</body>
+</html>

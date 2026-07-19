@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS — Employee Leave Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --navy:      #07183a;
+      --navy-mid:  #0d2254;
+      --navy-soft: #112b6a;
+      --blue:      #1a56e8;
+      --blue-mid:  #2563eb;
+      --blue-lt:   #3b82f6;
+      --blue-pale: #eff6ff;
+      --blue-ring: rgba(37,99,235,0.18);
+      --white:     #ffffff;
+      --off-white: #f7f9fd;
+      --slate-100: #f1f5fb;
+      --slate-200: #e2e8f4;
+      --text-dark: #0b1729;
+      --text-body: #3f5373;
+      --text-dim:  #7a92b8;
+      --r:         10px;
+      --r-lg:      18px;
+      --r-xl:      26px;
+      --shadow-sm: 0 2px 8px rgba(11,23,41,0.07);
+      --shadow-md: 0 8px 32px rgba(11,23,41,0.10);
+      --shadow-lg: 0 24px 64px rgba(11,23,41,0.14);
+      --ease:      cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Inter',sans-serif;
+      color:var(--text-dark);
+      background:var(--white);
+      line-height:1.7;
+      overflow-x:hidden;
+    }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:var(--off-white); }
+    ::-webkit-scrollbar-thumb { background:var(--blue-mid); border-radius:99px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      font-family:'Inter',sans-serif; font-weight:600; font-size:.875rem;
+      border-radius:var(--r); text-decoration:none; cursor:pointer;
+      border:none; transition:all .22s var(--ease);
+    }
+    .btn-sm  { padding:.55rem 1.2rem; }
+    .btn-md  { padding:.75rem 1.75rem; }
+    .btn-lg  { padding:.9rem 2.2rem; font-size:1rem; }
+
+    .btn-primary {
+      background:var(--blue-mid);
+      color:#fff;
+      box-shadow:0 4px 18px rgba(37,99,235,.35);
+    }
+    .btn-primary:hover {
+      background:var(--blue);
+      transform:translateY(-2px);
+      box-shadow:0 8px 28px rgba(37,99,235,.48);
+    }
+
+    .btn-outline-dark {
+      background:transparent; color:var(--text-dark);
+      border:1.5px solid var(--slate-200);
+    }
+    .btn-outline-dark:hover {
+      border-color:var(--blue-mid); color:var(--blue-mid);
+      background:var(--blue-pale);
+    }
+
+    .btn-outline-white {
+      background:transparent; color:#fff;
+      border:1.5px solid rgba(255,255,255,.35);
+    }
+    .btn-outline-white:hover {
+      background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.7);
+    }
+
+    .btn-white {
+      background:#fff; color:var(--navy);
+      box-shadow:0 4px 18px rgba(0,0,0,.12);
+    }
+    .btn-white:hover {
+      transform:translateY(-2px);
+      box-shadow:0 8px 28px rgba(0,0,0,.18);
+    }
+
+    /* ── NAV ── */
+    header {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--slate-200);
+      transition:box-shadow .3s;
+    }
+    .nav-wrap {
+      max-width:1200px; margin:0 auto; padding:0 2rem;
+      height:68px; display:flex; align-items:center; justify-content:space-between;
+    }
+    .logo {
+      display:flex; align-items:center; gap:10px;
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.2rem; font-weight:800; color:var(--text-dark);
+      text-decoration:none; letter-spacing:-.02em;
+    }
+    .logo-mark {
+      width:36px; height:36px; border-radius:9px;
+      background:linear-gradient(135deg,var(--blue),var(--blue-lt));
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 14px rgba(37,99,235,.35);
+    }
+    .logo-mark svg { width:18px; height:18px; fill:#fff; }
+    .nav-right { display:flex; align-items:center; gap:.6rem; }
+
+    /* ── LAYOUT ── */
+    .container { max-width:1200px; margin:0 auto; padding:0 2rem; }
+
+    /* ── SECTION SHARED ── */
+    .sec-white  { background:var(--white); }
+    .sec-off    { background:var(--off-white); }
+    .sec-navy   { background:var(--navy); }
+    .sec-navy-mid { background:var(--navy-mid); }
+
+    section { padding:6rem 0; }
+
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:7px;
+      font-size:.72rem; font-weight:700; letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+    .eyebrow-blue { color:var(--blue-mid); }
+    .eyebrow-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:var(--blue-mid); display:inline-block;
+    }
+    .eyebrow-white { color:rgba(255,255,255,.65); }
+    .eyebrow-dot-white {
+      width:6px; height:6px; border-radius:50%;
+      background:rgba(255,255,255,.5); display:inline-block;
+    }
+
+    .sh { /* section heading */
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:clamp(1.9rem,3.2vw,2.6rem);
+      font-weight:800; letter-spacing:-.025em; line-height:1.2;
+    }
+    .sh-dark  { color:var(--text-dark); }
+    .sh-white { color:#fff; }
+    .sh-accent {
+      background:linear-gradient(90deg,var(--blue-mid),var(--blue-lt));
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .lead { font-size:1.05rem; line-height:1.8; }
+    .lead-muted { color:var(--text-body); }
+    .lead-dim   { color:rgba(255,255,255,.58); }
+
+    /* ── REVEAL ── */
+    .r { opacity:0; transform:translateY(28px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+    .r.on { opacity:1; transform:none; }
+    .r-d1 { transition-delay:.08s; }
+    .r-d2 { transition-delay:.16s; }
+    .r-d3 { transition-delay:.24s; }
+
+    /* ════════════════════════════════
+       HERO — white bg, split layout
+    ════════════════════════════════ */
+    .hero {
+      padding:130px 0 80px;
+      background:var(--white);
+      position:relative; overflow:hidden;
+    }
+    /* Subtle blue wash top-right */
+    .hero::before {
+      content:'';
+      position:absolute; top:-120px; right:-80px;
+      width:680px; height:680px; border-radius:50%;
+      background:radial-gradient(circle, #dbeafe 0%, rgba(219,234,254,0) 65%);
+      pointer-events:none;
+    }
+    /* very faint grid */
+    .hero::after {
+      content:'';
+      position:absolute; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(37,99,235,.04) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(37,99,235,.04) 1px, transparent 1px);
+      background-size:48px 48px;
+    }
+
+    .hero-split {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:4rem; align-items:center;
+      position:relative; z-index:1;
+    }
+
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--blue-pale); border:1px solid #bfdbfe;
+      border-radius:99px; padding:.3rem .9rem .3rem .45rem;
+      font-size:.78rem; font-weight:600; color:var(--blue-mid);
+      margin-bottom:1.4rem;
+      animation:fadeUp .6s ease both;
+    }
+    .badge-pip {
+      width:22px; height:22px; border-radius:50%;
+      background:linear-gradient(135deg,var(--blue),var(--blue-lt));
+      color:#fff; font-size:.65rem; font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    .hero h1 {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:clamp(2.4rem,4.5vw,3.4rem);
+      font-weight:800; letter-spacing:-.03em; line-height:1.13;
+      color:var(--text-dark); margin-bottom:1.4rem;
+      animation:fadeUp .7s .08s ease both;
+    }
+    .hero h1 em {
+      font-style:normal;
+      background:linear-gradient(90deg,var(--blue),#60a5fa);
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero-desc {
+      font-size:1.05rem; color:var(--text-body);
+      max-width:480px; line-height:1.8; margin-bottom:2.2rem;
+      animation:fadeUp .7s .16s ease both;
+    }
+
+    .hero-btns {
+      display:flex; gap:.9rem; flex-wrap:wrap;
+      animation:fadeUp .7s .24s ease both;
+    }
+
+    /* Hero right — floating dashboard mock */
+    .hero-visual {
+      position:relative;
+      animation:fadeUp .8s .1s ease both;
+    }
+    .dash-card {
+      background:#fff;
+      border:1px solid var(--slate-200);
+      border-radius:var(--r-xl);
+      box-shadow:var(--shadow-lg);
+      padding:1.8rem;
+      position:relative; z-index:2;
+    }
+    .dash-topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:1.4rem;
+    }
+    .dash-title {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:.92rem; font-weight:700; color:var(--text-dark);
+    }
+    .dash-subtitle { font-size:.72rem; color:var(--text-dim); margin-top:1px; }
+    .live-pill {
+      display:flex; align-items:center; gap:5px;
+      font-size:.68rem; font-weight:600; color:#16a34a;
+      background:#f0fdf4; border:1px solid #bbf7d0;
+      border-radius:99px; padding:.2rem .65rem;
+    }
+    .live-dot {
+      width:6px; height:6px; border-radius:50%; background:#22c55e;
+      animation:pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; }
+      50% { opacity:.4; }
+    }
+
+    .req-row {
+      display:flex; align-items:center; gap:1rem;
+      padding:.85rem 1rem; border-radius:12px;
+      border:1px solid var(--slate-100); margin-bottom:.6rem;
+      background:var(--off-white); transition:background .2s;
+    }
+    .req-row:last-child { margin-bottom:0; }
+    .req-av {
+      width:36px; height:36px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.72rem; font-weight:700; color:#fff;
+    }
+    .av-b { background:linear-gradient(135deg,#1d4ed8,#60a5fa); }
+    .av-p { background:linear-gradient(135deg,#7c3aed,#c084fc); }
+    .av-g { background:linear-gradient(135deg,#0891b2,#22d3ee); }
+    .req-info { flex:1; min-width:0; }
+    .req-name { font-size:.82rem; font-weight:600; color:var(--text-dark); }
+    .req-meta { font-size:.7rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chip {
+      font-size:.65rem; font-weight:700; border-radius:99px;
+      padding:.18rem .6rem; white-space:nowrap;
+    }
+    .chip-warn { background:#fefce8; color:#ca8a04; border:1px solid #fde68a; }
+    .chip-ok   { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+    .chip-blue { background:var(--blue-pale); color:var(--blue-mid); border:1px solid #bfdbfe; }
+    .chip-red  { background:#fff1f2; color:#be123c; border:1px solid #fecdd3; }
+
+    .dash-divider { height:1px; background:var(--slate-200); margin:1.2rem 0; }
+
+    .bal-row { display:flex; gap:1rem; }
+    .bal-box {
+      flex:1; background:var(--blue-pale);
+      border:1px solid #bfdbfe; border-radius:12px; padding:.85rem 1rem;
+    }
+    .bal-label { font-size:.68rem; font-weight:600; color:var(--blue-mid); text-transform:uppercase; letter-spacing:.06em; }
+    .bal-val {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.5rem; font-weight:800; color:var(--navy);
+    }
+    .bal-of { font-size:.7rem; color:var(--text-dim); }
+
+    /* floating sticker */
+    .sticker {
+      position:absolute; background:#fff;
+      border:1px solid var(--slate-200); border-radius:14px;
+      box-shadow:var(--shadow-md); padding:.65rem 1rem;
+      display:flex; align-items:center; gap:.6rem;
+      font-size:.75rem; font-weight:600; color:var(--text-dark);
+      z-index:3;
+    }
+    .sticker-icon {
+      width:28px; height:28px; border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.9rem;
+    }
+    .sticker-a { top:-18px; right:24px; }
+    .sticker-b { bottom:-18px; left:16px; }
+
+    /* ═══════════════
+       STATS BAR
+    ═══════════════ */
+    .stats-bar {
+      background:var(--navy);
+      padding:3rem 0;
+    }
+    .stats-inner {
+      display:flex; justify-content:space-around; flex-wrap:wrap; gap:2rem;
+    }
+    .stat-item { text-align:center; }
+    .stat-num {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:2.2rem; font-weight:800; color:#fff;
+      display:block; line-height:1;
+    }
+    .stat-lbl { font-size:.8rem; color:rgba(255,255,255,.5); margin-top:.4rem; }
+
+    /* ═════════════════
+       FEATURES — white
+    ═════════════════ */
+    .features { background:var(--off-white); }
+
+    .features-header { text-align:center; margin-bottom:3.5rem; }
+
+    .feat-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+      gap:1.4rem;
+    }
+    .feat-card {
+      background:#fff;
+      border:1px solid var(--slate-200);
+      border-radius:var(--r-lg);
+      padding:2rem 1.8rem;
+      box-shadow:var(--shadow-sm);
+      transition:all .3s var(--ease);
+      position:relative; overflow:hidden;
+    }
+    .feat-card::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,var(--blue),var(--blue-lt));
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .35s var(--ease);
+    }
+    .feat-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-md); border-color:#bfdbfe; }
+    .feat-card:hover::after { transform:scaleX(1); }
+
+    .feat-icon {
+      width:48px; height:48px; border-radius:12px;
+      background:var(--blue-pale); border:1px solid #bfdbfe;
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:1.3rem;
+    }
+    .feat-icon svg { width:22px; height:22px; stroke:var(--blue-mid); }
+    .feat-card h3 {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.05rem; font-weight:700; color:var(--text-dark);
+      margin-bottom:.5rem;
+    }
+    .feat-card p { font-size:.88rem; color:var(--text-body); line-height:1.7; }
+
+    /* ═══════════════════
+       WORKFLOW — navy
+    ═══════════════════ */
+    .workflow { background:var(--navy); position:relative; overflow:hidden; }
+    .workflow::before {
+      content:''; position:absolute; top:-200px; left:50%; transform:translateX(-50%);
+      width:700px; height:700px; border-radius:50%;
+      background:radial-gradient(circle,rgba(37,99,235,.18) 0%,transparent 65%);
+      pointer-events:none;
+    }
+
+    .wf-header { text-align:center; margin-bottom:4rem; }
+    .wf-header p { color:rgba(255,255,255,.55); max-width:500px; margin:.8rem auto 0; }
+
+    .wf-rail {
+      display:flex; align-items:flex-start; justify-content:center;
+      gap:0; max-width:900px; margin:0 auto; position:relative;
+    }
+    .wf-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; text-align:center; max-width:160px;
+    }
+    .wf-line {
+      flex:1; height:2px; margin-top:34px; align-self:flex-start;
+      background:linear-gradient(90deg,rgba(37,99,235,.6),rgba(37,99,235,.15));
+    }
+    .wf-circle {
+      width:68px; height:68px; border-radius:50%;
+      border:2px solid rgba(37,99,235,.5);
+      background:rgba(255,255,255,.04);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.25rem; font-weight:800; color:#93c5fd;
+      box-shadow:0 0 0 8px rgba(37,99,235,.08);
+      transition:all .3s var(--ease); cursor:default;
+    }
+    .wf-item:hover .wf-circle {
+      background:var(--blue-mid); color:#fff;
+      border-color:var(--blue-mid);
+      box-shadow:0 0 0 10px rgba(37,99,235,.15), 0 8px 32px rgba(37,99,235,.4);
+      transform:scale(1.08);
+    }
+    .wf-label {
+      margin-top:.85rem; font-size:.78rem; font-weight:600;
+      color:rgba(255,255,255,.55); line-height:1.4;
+    }
+    .wf-item:last-child {
+    margin-left: 6px;
+}
+
+    /* ══════════════════
+       BENEFITS — white
+    ══════════════════ */
+    .benefits { background:var(--white); }
+    .ben-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;
+    }
+    .ben-eyebrow { margin-bottom:.75rem; }
+    .ben-heading { margin:.2rem 0 2.5rem; }
+
+    .ben-item {
+      display:flex; gap:1.1rem; margin-bottom:2rem;
+    }
+    .ben-item:last-child { margin-bottom:0; }
+    .ben-icon-box {
+      flex-shrink:0; width:40px; height:40px; border-radius:10px;
+      background:var(--blue-pale); border:1px solid #bfdbfe;
+      display:flex; align-items:center; justify-content:center; margin-top:2px;
+    }
+    .ben-icon-box svg { width:18px; height:18px; stroke:var(--blue-mid); }
+    .ben-text h3 {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:.98rem; font-weight:700; color:var(--text-dark); margin-bottom:.3rem;
+    }
+    .ben-text p { font-size:.86rem; color:var(--text-body); line-height:1.7; }
+
+    /* right panel — visual */
+    .ben-panel {
+      background:var(--navy);
+      border-radius:var(--r-xl); padding:2rem;
+      box-shadow:var(--shadow-lg), 0 0 0 1px rgba(37,99,235,.12);
+      position:relative; overflow:hidden;
+    }
+    .ben-panel::before {
+      content:''; position:absolute; bottom:-100px; right:-100px;
+      width:300px; height:300px; border-radius:50%;
+      background:radial-gradient(circle,rgba(37,99,235,.2) 0%,transparent 65%);
+    }
+
+    .bp-head {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:1.5rem;
+    }
+    .bp-title {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:.85rem; font-weight:700; color:#fff;
+    }
+    .bp-subtitle { font-size:.7rem; color:rgba(255,255,255,.4); }
+
+    .progress-item { margin-bottom:1.3rem; }
+    .progress-item:last-child { margin-bottom:0; }
+    .prog-head {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:.45rem;
+    }
+    .prog-name { font-size:.78rem; font-weight:600; color:rgba(255,255,255,.85); }
+    .prog-val  { font-size:.72rem; font-weight:700; color:#93c5fd; }
+    .prog-bar  { height:7px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+    .prog-fill {
+      height:100%; border-radius:99px;
+      background:linear-gradient(90deg,var(--blue),#60a5fa);
+      animation:growW 1.5s var(--ease) both;
+    }
+    @keyframes growW { from { width:0; } }
+
+    .bp-divider { height:1px; background:rgba(255,255,255,.08); margin:1.5rem 0; }
+
+    .bp-stats-row { display:flex; gap:1rem; }
+    .bp-stat {
+      flex:1; background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:.9rem;
+    }
+    .bp-stat-val {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.4rem; font-weight:800; color:#fff;
+    }
+    .bp-stat-lbl { font-size:.68rem; color:rgba(255,255,255,.4); margin-top:.15rem; }
+
+    /* ═══════════════
+       CTA BANNER
+    ═══════════════ */
+    .cta-banner {
+      background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, var(--navy-soft) 100%);
+      padding:6rem 0; text-align:center; position:relative; overflow:hidden;
+    }
+    .cta-banner::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 80% 80% at 50% 110%, rgba(37,99,235,.25) 0%, transparent 60%);
+    }
+    .cta-banner h2 {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:clamp(1.8rem,3vw,2.6rem); font-weight:800;
+      letter-spacing:-.025em; color:#fff; margin-bottom:1rem;
+    }
+    .cta-banner p { color:rgba(255,255,255,.55); max-width:480px; margin:0 auto 2.4rem; }
+    .cta-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+
+    /* ═══════════════
+       FOOTER
+    ═══════════════ */
+    footer {
+      background:var(--navy);
+      border-top:1px solid rgba(255,255,255,.06);
+      padding:2.5rem 0 1.8rem;
+    }
+    .foot-inner {
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:1.5rem;
+      padding-bottom:1.8rem;
+      border-bottom:1px solid rgba(255,255,255,.07);
+      margin-bottom:1.5rem;
+    }
+    .foot-logo {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.1rem; font-weight:800; color:#fff;
+      display:flex; align-items:center; gap:8px;
+    }
+    .foot-tagline { font-size:.8rem; color:rgba(255,255,255,.35); margin-top:.35rem; max-width:340px; }
+    .foot-bottom { text-align:center; font-size:.76rem; color:rgba(255,255,255,.28); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(22px); }
+      to   { opacity:1; transform:none; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:980px) {
+      .hero-split { grid-template-columns:1fr; }
+      .hero-visual { display:none; }
+      .ben-grid { grid-template-columns:1fr; }
+      .ben-panel { display:none; }
+      .wf-rail { flex-direction:column; align-items:center; gap:.5rem; }
+      .wf-line { width:2px; height:36px; margin:0; background:linear-gradient(180deg,rgba(37,99,235,.6),rgba(37,99,235,.15)); }
+      .wf-item { max-width:none; flex-direction:row; text-align:left; gap:1rem; }
+      .wf-label { margin-top:0; }
+    }
+    @media(max-width:640px) {
+      .stats-inner { gap:1.5rem; }
+      section { padding:4.5rem 0; }
+      .btn-ghost-nav { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<header id="site-header">
+  <div class="nav-wrap">
+    <a href="index.html" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+      </div>
+      LMS Portal
+    </a>
+    <div class="nav-right">
+      <a href="login.html" class="btn btn-outline-dark btn-sm btn-ghost-nav">Log in</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-split">
+
+      <!-- Left -->
+      <div>
+        <div class="hero-badge">
+          <div class="badge-pip"></div>
+          Enterprise HR Platform
+        </div>
+
+        <h1>Leave Management,<br><em>Done Right.</em></h1>
+
+        <p class="hero-desc">
+          A smart, centralized LMS that digitizes your entire leave workflow — instant submissions, automated approvals, and real-time visibility for every level of your organization.
+        </p>
+
+        <div class="hero-btns">
+          <a href="register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+          <a href="login.html" class="btn btn-outline-dark btn-lg">Access Dashboard</a>
+        </div>
+      </div>
+
+      <!-- Right: live dashboard preview -->
+      <div class="hero-visual">
+        <!-- floating sticker top -->
+        <div class="sticker sticker-a">
+          <div class="sticker-icon" style="background:#f0fdf4;">✅</div>
+          Leave approved instantly
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-topbar">
+            <div>
+              <div class="dash-title">Leave Requests</div>
+              <div class="dash-subtitle">June 2025 · 3 pending</div>
+            </div>
+            <div class="live-pill">
+              <div class="live-dot"></div> Live
+            </div>
+          </div>
+
+          <div class="req-row">
+            <div class="req-av av-b">AK</div>
+            <div class="req-info">
+              <div class="req-name">Aarav Kumar</div>
+              <div class="req-meta">Annual Leave · Jun 20 – 24</div>
+            </div>
+            <span class="chip chip-warn">Pending</span>
+          </div>
+          <div class="req-row">
+            <div class="req-av av-p">SR</div>
+            <div class="req-info">
+              <div class="req-name">Sneha Rao</div>
+              <div class="req-meta">Medical Leave · Jun 18</div>
+            </div>
+            <span class="chip chip-ok">Approved</span>
+          </div>
+          <div class="req-row">
+            <div class="req-av av-g">MP</div>
+            <div class="req-info">
+              <div class="req-name">Mehul Patel</div>
+              <div class="req-meta">Casual Leave · Jun 19</div>
+            </div>
+            <span class="chip chip-red">Rejected</span>
+          </div>
+
+          <div class="dash-divider"></div>
+
+          <div class="bal-row">
+            <div class="bal-box">
+              <div class="bal-label">Annual</div>
+              <div class="bal-val">14</div>
+              <div class="bal-of">of 21 days left</div>
+            </div>
+            <div class="bal-box">
+              <div class="bal-label">Medical</div>
+              <div class="bal-val">8</div>
+              <div class="bal-of">of 10 days left</div>
+            </div>
+            <div class="bal-box">
+              <div class="bal-label">Casual</div>
+              <div class="bal-val">5</div>
+              <div class="bal-of">of 6 days left</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- floating sticker bottom -->
+        <div class="sticker sticker-b">
+          <div class="sticker-icon" style="background:#eff6ff;">📊</div>
+          Centralized leave records
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── STATS BAR ─── -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="stats-inner">
+      <div class="stat-item r">
+        <span class="stat-num">100%</span>
+        <div class="stat-lbl">Paperless Process</div>
+      </div>
+      <div class="stat-item r r-d1">
+        <span class="stat-num">3×</span>
+        <div class="stat-lbl">Faster Approvals</div>
+      </div>
+      <div class="stat-item r r-d2">
+        <span class="stat-num">Real-time</span>
+        <div class="stat-lbl">Status Updates</div>
+      </div>
+      <div class="stat-item r r-d3">
+        <span class="stat-num">Zero</span>
+        <div class="stat-lbl">Missed Requests</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── FEATURES ─── -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features-header r">
+      <div class="eyebrow eyebrow-blue"><span class="eyebrow-dot"></span> Core Features</div>
+      <h2 class="sh sh-dark" style="margin:.6rem 0 .8rem;">Everything Your Team Needs</h2>
+      <p class="lead lead-muted" style="max-width:520px;margin:0 auto;">Designed for HR professionals, managers, and employees — all in one secure, unified platform.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat-card r">
+        <div class="feat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <h3>Easy Leave Application</h3>
+        <p>Submit requests in seconds with clean forms and calendar integration. No paperwork, no email chains.</p>
+      </div>
+      <div class="feat-card r r-d1">
+        <div class="feat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3>Live Leave History</h3>
+        <p>Employees see past leaves, remaining balances, and real-time request statuses on a personal dashboard.</p>
+      </div>
+      <div class="feat-card r r-d2">
+        <div class="feat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3>Manager Approval Flow</h3>
+        <p>Managers get instant notifications and can approve or reject requests in one click — no delays.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── WORKFLOW — navy ─── -->
+<section class="workflow">
+  <div class="container">
+    <div class="wf-header r">
+      <div class="eyebrow eyebrow-white"><span class="eyebrow-dot-white"></span> How It Works</div>
+      <h2 class="sh sh-white" style="margin:.6rem 0 .8rem;">Request to Approval in Minutes</h2>
+      <p>A transparent, automated pipeline — no bottlenecks, no confusion at any step.</p>
+    </div>
+
+    <div class="wf-rail r">
+      <div class="wf-item">
+        <div class="wf-circle">1</div>
+        <div class="wf-label">Employee<br>Logs In</div>
+      </div>
+      <div class="wf-line"></div>
+      <div class="wf-item">
+        <div class="wf-circle">2</div>
+        <div class="wf-label">Applies<br>for Leave</div>
+      </div>
+      <div class="wf-line"></div>
+      <div class="wf-item">
+        <div class="wf-circle">3</div>
+        <div class="wf-label">Manager<br>Reviews</div>
+      </div>
+      <div class="wf-line"></div>
+      <div class="wf-item">
+        <div class="wf-circle">4</div>
+        <div class="wf-label">Approves<br>or Rejects</div>
+      </div>
+      <div class="wf-line"></div>
+      <div class="wf-item">
+        <div class="wf-circle">5</div>
+        <div class="wf-label">Status<br>Updated Live</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── BENEFITS — white ─── -->
+<section class="benefits">
+  <div class="container">
+    <div class="ben-grid">
+      <!-- Left text -->
+      <div>
+        <div class="eyebrow eyebrow-blue ben-eyebrow r"><span class="eyebrow-dot"></span> Why Choose Us</div>
+        <h2 class="sh sh-dark ben-heading r r-d1">Built for Modern<br>Organizations</h2>
+
+        <div class="ben-item r r-d1">
+          <div class="ben-icon-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div class="ben-text">
+            <h3>Fully Paperless</h3>
+            <p>Digitize everything. No forms, no filing cabinets, no lost requests floating in inboxes.</p>
+          </div>
+        </div>
+
+        <div class="ben-item r r-d2">
+          <div class="ben-icon-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="ben-text">
+            <h3>Lightning-Fast Approvals</h3>
+            <p>Automated routing gets requests to the right manager immediately, cutting wait times drastically.</p>
+          </div>
+        </div>
+
+        <div class="ben-item r r-d3">
+          <div class="ben-icon-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+          </div>
+          <div class="ben-text">
+            <h3>Secure Centralized Records</h3>
+            <p>All data lives in a secure MySQL database — compliance, audits, and reporting become effortless.</p>
+          </div>
+        </div>
+
+        <div class="ben-item r r-d3">
+          <div class="ben-icon-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </div>
+          <div class="ben-text">
+            <h3>Total Transparency</h3>
+            <p>Everyone — employees and managers — sees balances, policies, and schedules in real time.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel — dark with progress bars -->
+      <div class="ben-panel r">
+        <div class="bp-head">
+          <div>
+            <div class="bp-title">Organisation Leave Overview</div>
+            <div class="bp-subtitle">June 2025 · 42 employees</div>
+          </div>
+          <div class="live-pill">
+            <div class="live-dot"></div> Live
+          </div>
+        </div>
+
+        <div class="progress-item">
+          <div class="prog-head">
+            <span class="prog-name">Annual Leave Utilisation</span>
+            <span class="prog-val">67%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:67%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="prog-head">
+            <span class="prog-name">Medical Leave Utilisation</span>
+            <span class="prog-val">30%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:30%;animation-delay:.2s"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="prog-head">
+            <span class="prog-name">Casual Leave Utilisation</span>
+            <span class="prog-val">52%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:52%;animation-delay:.4s"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="prog-head">
+            <span class="prog-name">Approval Rate</span>
+            <span class="prog-val">91%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:91%;animation-delay:.6s"></div></div>
+        </div>
+
+        <div class="bp-divider"></div>
+
+        <div class="bp-stats-row">
+          <div class="bp-stat">
+            <div class="bp-stat-val">12</div>
+            <div class="bp-stat-lbl">Pending Requests</div>
+          </div>
+          <div class="bp-stat">
+            <div class="bp-stat-val">38</div>
+            <div class="bp-stat-lbl">Approved This Month</div>
+          </div>
+          <div class="bp-stat">
+            <div class="bp-stat-val">4</div>
+            <div class="bp-stat-lbl">Rejected</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── CTA BANNER ─── -->
+<section class="cta-banner">
+  <div class="container">
+    <h2 class="r">Ready to streamline your<br>leave management?</h2>
+    <p class="r r-d1">Join organizations that have gone fully digital — faster approvals, happier employees, zero paperwork.</p>
+    <div class="cta-btns r r-d2">
+      <a href="register.html" class="btn btn-white btn-lg">Get Started Free</a>
+      <a href="login.html" class="btn btn-outline-white btn-lg">Access Dashboard</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <div>
+        <div class="foot-logo">
+          <div class="logo-mark" style="width:30px;height:30px;border-radius:7px;">
+            <svg viewBox="0 0 24 24" style="width:14px;height:14px;" fill="white"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+          </div>
+          LMS Portal
+        </div>
+        <div class="foot-tagline">A robust enterprise solution for managing employee leaves, streamlining approvals, and enhancing organizational efficiency.</div>
+      </div>
+      <div style="display:flex;gap:.75rem;">
+        <a href="login.html" class="btn btn-outline-white btn-sm">Log In</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      &copy; <span id="yr"></span> Employee Leave Management System &nbsp;·&nbsp; Built with HTML, CSS &amp; Vanilla JS &nbsp;·&nbsp; FastAPI &amp; MySQL Backend
+    </div>
+  </div>
+</footer>
+
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('site-header').style.boxShadow =
+      window.scrollY > 8 ? '0 4px 24px rgba(11,23,41,.10)' : 'none';
+  }, { passive: true });
+
+  // Scroll reveal
+  const els = document.querySelectorAll('.r');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
